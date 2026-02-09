@@ -1,8 +1,9 @@
-plugins {
+    plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-}
+    kotlin("plugin.serialization") version "2.0.21"
+    }
 
 android {
     namespace = "com.thedone.foodapp"
@@ -56,4 +57,10 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+
+    implementation("androidx.navigation:navigation-compose:2.9.7")
+    //nesne transferi
+    implementation("com.google.code.gson:gson:2.13.2")
+
 }

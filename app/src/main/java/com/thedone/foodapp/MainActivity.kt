@@ -39,6 +39,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.google.gson.Gson
 import com.thedone.foodapp.ui.theme.FoodAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -49,10 +57,38 @@ class MainActivity : ComponentActivity() {
             FoodAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     HomeScreen(
-                        name = "Android", modifier = Modifier.padding(innerPadding)
+                        name = "Android", modifier = Modifier.padding(innerPadding),
+                        navController = rememberNavController()
                     )
+                    SayfaGecisleri()
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+fun SayfaGecisleri() {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = "anasayfa"
+    ) {
+        composable("anasayfa") {
+            HomeScreen("Anasayfa", navController = navController)
+        }
+        composable(
+            "detaysayfa/{yemek}",
+            arguments = listOf(navArgument("yemek") { type = NavType.StringType })
+        ) {
+            //json -> nesne dönüşümü
+            val json = it.arguments?.getString("yemek")
+
+            val yemek = Gson().fromJson(json, Yemekler::class.java)
+
+            DetaySayfa(yemek = yemek)
+
         }
     }
 }
@@ -60,7 +96,10 @@ class MainActivity : ComponentActivity() {
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter", "ContextCastToActivity")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(name: String, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    name: String, modifier: Modifier = Modifier,
+    navController: NavController,
+) {
     val yemeklerListesi = remember { mutableStateListOf<Yemekler>() }
 
     // sayfa açıldığı anda
@@ -101,6 +140,8 @@ fun HomeScreen(name: String, modifier: Modifier = Modifier) {
                         ) {
                             Row(modifier = Modifier.clickable {
                                 //tıkladığımızda
+                                val yemekJson = Gson().toJson(yemek)
+                                navController.navigate("detaysayfa/${yemekJson}")
                             }) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -156,7 +197,7 @@ fun HomeScreen(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun GreetingPreview() {
     FoodAppTheme {
-        HomeScreen("Android")
+        HomeScreen("Android", navController = rememberNavController())
     }
 }
 
