@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.skydoves.landscapist.glide.GlideImage
 import com.thedone.foodapp.entity.Yemekler
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter", "ContextCastToActivity")
@@ -39,22 +40,25 @@ fun DetaySayfa(yemek: Yemekler) {
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val activity = (LocalContext.current as Activity)
-            Image(
-                contentDescription = "", bitmap = ImageBitmap.imageResource(
-                    id = activity.resources.getIdentifier(
-                        yemek.yemek_resim_adi, "drawable", activity.packageName
-                    )
-                ), modifier = Modifier.size(250.dp)
+//            val activity = (LocalContext.current as Activity)
+//            Image(
+//                contentDescription = "", bitmap = ImageBitmap.imageResource(
+//                    id = activity.resources.getIdentifier(
+//                        yemek.yemek_resim_adi, "drawable", activity.packageName
+//                    )
+//                ), modifier = Modifier.size(250.dp)
+//            )
+
+            GlideImage(
+                "http://kasimadalan.pe.hu/yemekler/resimler/${yemek.yemek_resim_adi}",
+                modifier = Modifier.size(250.dp)
             )
             Text(text = "${yemek.yemek_fiyat} ₺", fontSize = 50.sp)
 
             Button(
                 onClick = {
                     Log.e("Yemek", "Sepete Eklendi : ${yemek.yemek_adi}")
-                },
-                modifier = Modifier.size(250.dp, 50.dp),
-                colors = ButtonDefaults.buttonColors(
+                }, modifier = Modifier.size(250.dp, 50.dp), colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Blue, contentColor = Color.White
                 )
             ) {

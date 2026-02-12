@@ -47,6 +47,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.google.gson.Gson
+import com.skydoves.landscapist.glide.GlideImage
 import com.thedone.foodapp.entity.Yemekler
 import com.thedone.foodapp.ui.theme.FoodAppTheme
 import com.thedone.foodapp.viewModel.AnasayfaViewModel
@@ -140,17 +141,20 @@ fun HomeScreen(
                                         .padding(all = 10.dp)
                                         .fillMaxWidth()
                                 ) {
-                                    val activity = (LocalContext.current as Activity)
-                                    Image(
-                                        contentDescription = "", bitmap = ImageBitmap.imageResource(
-                                            id = activity.resources.getIdentifier(
-                                                yemek.yemek_resim_adi,
-                                                "drawable",
-                                                activity.packageName
-                                            )
-                                        ), modifier = Modifier.size(100.dp)
+//                                    val activity = (LocalContext.current as Activity)
+//                                    Image(
+//                                        contentDescription = "", bitmap = ImageBitmap.imageResource(
+//                                            id = activity.resources.getIdentifier(
+//                                                yemek.yemek_resim_adi,
+//                                                "drawable",
+//                                                activity.packageName
+//                                            )
+//                                        ), modifier = Modifier.size(100.dp)
+//                                    )
+                                    GlideImage(
+                                        "http://kasimadalan.pe.hu/yemekler/resimler/${yemek.yemek_resim_adi}",
+                                        modifier = Modifier.size(100.dp)
                                     )
-
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween

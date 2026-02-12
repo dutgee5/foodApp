@@ -3,13 +3,16 @@ package com.thedone.foodapp.entity
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.Expose
 import org.jetbrains.annotations.NotNull
+import com.google.gson.annotations.SerializedName
 
 
 @Entity(tableName = "yemekler")
 data class Yemekler(
-    @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "yemek_id") @NotNull var yemek_id: Int,
-    @ColumnInfo("yemek_adi") @NotNull var yemek_adi: String,
-    @ColumnInfo("yemek_resim_adi") @NotNull var yemek_resim_adi: String,
-    @ColumnInfo("yemek_fiyat") @NotNull var yemek_fiyat: Int,
+
+    @PrimaryKey @SerializedName("yemek_id") @Expose var yemek_id: Int,
+    @SerializedName("yemek_adi") @Expose var yemek_adi: String,
+    @SerializedName("yemek_resim_adi") @Expose var yemek_resim_adi: String,
+    @SerializedName("yemek_fiyat") @Expose var yemek_fiyat: Int,
 ) {}
