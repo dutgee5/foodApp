@@ -2,9 +2,8 @@ package com.thedone.foodapp
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.inputmethodservice.Keyboard.Row
+import android.app.Application
 import android.os.Bundle
-import android.widget.Space
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -27,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,15 +39,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.google.gson.Gson
+import com.thedone.foodapp.entity.Yemekler
 import com.thedone.foodapp.ui.theme.FoodAppTheme
+import com.thedone.foodapp.viewModel.AnasayfaViewModel
+import com.thedone.foodapp.viewModel.AnasayfaViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,7 +60,8 @@ class MainActivity : ComponentActivity() {
             FoodAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     HomeScreen(
-                        name = "Android", modifier = Modifier.padding(innerPadding),
+                        name = "Android",
+                        modifier = Modifier.padding(innerPadding),
                         navController = rememberNavController()
                     )
                     SayfaGecisleri()
@@ -72,8 +76,7 @@ class MainActivity : ComponentActivity() {
 fun SayfaGecisleri() {
     val navController = rememberNavController()
     NavHost(
-        navController = navController,
-        startDestination = "anasayfa"
+        navController = navController, startDestination = "anasayfa"
     ) {
         composable("anasayfa") {
             HomeScreen("Anasayfa", navController = navController)
@@ -100,24 +103,13 @@ fun HomeScreen(
     name: String, modifier: Modifier = Modifier,
     navController: NavController,
 ) {
-    val yemeklerListesi = remember { mutableStateListOf<Yemekler>() }
+    val context = LocalContext.current
+    val viewModel: AnasayfaViewModel = viewModel(
+        factory = AnasayfaViewModelFactory(context.applicationContext as Application)
+    )
+    val yemeklerListesi = viewModel.yemeklerListesi.observeAsState(listOf())
 
-    // sayfa açıldığı anda
-    LaunchedEffect(key1 = true) {
-        val y1 = Yemekler(1, "Köfte", "kofte", 15)
-        val y2 = Yemekler(2, "Ayran", "ayran", 2)
-        val y3 = Yemekler(3, "Fanta", "fanta", 3)
-        val y4 = Yemekler(4, "Makarna", "makarna", 14)
-        val y5 = Yemekler(5, "Kadayıf", "kadayif", 8)
-        val y6 = Yemekler(6, "Baklava", "baklava", 15)
 
-        yemeklerListesi.add(y1)
-        yemeklerListesi.add(y2)
-        yemeklerListesi.add(y3)
-        yemeklerListesi.add(y4)
-        yemeklerListesi.add(y5)
-        yemeklerListesi.add(y6)
-    }
 
     Scaffold(
         topBar = {
@@ -130,9 +122,8 @@ fun HomeScreen(
         content = {
             LazyColumn {
                 items(
-                    count = yemeklerListesi.count(),
-                    itemContent = {
-                        val yemek = yemeklerListesi[it]
+                    count = yemeklerListesi.value!!.count(), itemContent = {
+                        val yemek = yemeklerListesi.value!![it]
                         Card(
                             modifier = Modifier
                                 .padding(5.dp)
@@ -151,8 +142,7 @@ fun HomeScreen(
                                 ) {
                                     val activity = (LocalContext.current as Activity)
                                     Image(
-                                        contentDescription = "",
-                                        bitmap = ImageBitmap.imageResource(
+                                        contentDescription = "", bitmap = ImageBitmap.imageResource(
                                             id = activity.resources.getIdentifier(
                                                 yemek.yemek_resim_adi,
                                                 "drawable",
@@ -172,8 +162,7 @@ fun HomeScreen(
                                             Text(text = yemek.yemek_adi, fontSize = 20.sp)
                                             Spacer(modifier = Modifier.size(10.dp))
                                             Text(
-                                                text = "${yemek.yemek_fiyat} ₺",
-                                                color = Color.Blue
+                                                text = "${yemek.yemek_fiyat} ₺", color = Color.Blue
                                             )
                                         }
 
